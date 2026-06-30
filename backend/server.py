@@ -231,10 +231,16 @@ async def admin_create_user(body: UserCreateIn, user=Depends(require_role("admin
     email = body.email.lower()
     if await db.users.find_one({"email": email}):
         raise HTTPException(400, "Email already registered")
+    if body.role == "parent":
+        if not body.student_id:
+            raise HTTPException(400, "Parent must be linked to a student")
+        if not await db.students.find_one({"id": body.student_id}):
+            raise HTTPException(400, "Linked student not found")
     doc = {
         "id": str(uuid.uuid4()), "email": email, "name": body.name,
         "role": body.role, "password_hash": hash_password(body.password),
-        "student_id": body.student_id, "created_at": now_iso(),
+        "student_id": body.student_id if body.role == "parent" else None,
+        "created_at": now_iso(),
     }
     await db.users.insert_one(doc)
     doc.pop("password_hash", None)
@@ -249,6 +255,17 @@ async def admin_update_user(uid: str, body: UserUpdateIn, user=Depends(require_r
         other = await db.users.find_one({"email": updates["email"], "id": {"$ne": uid}})
         if other:
             raise HTTPException(400, "Email already in use")
+    if updates.get("role") == "parent":
+        sid = updates.get("student_id")
+        if not sid:
+            current = await db.users.find_one({"id": uid})
+            sid = current.get("student_id") if current else None
+        if not sid:
+            raise HTTPException(400, "Parent must be linked to a student")
+        if not await db.students.find_one({"id": sid}):
+            raise HTTPException(400, "Linked student not found")
+    if updates.get("role") and updates["role"] != "parent":
+        updates["student_id"] = None
     if not updates:
         raise HTTPException(400, "No changes provided")
     res = await db.users.update_one({"id": uid}, {"$set": updates})

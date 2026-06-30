@@ -60,7 +60,7 @@ export default function AppShell() {
               {user?.name?.[0]?.toUpperCase() || "U"}
             </div>
             <div className="min-w-0">
-              <div className="font-semibold text-sm truncate" data-testid="user-name">{user?.name}</div>
+              <div className="font-semibold text-sm truncate" data-testid="current-user-name">{user?.name}</div>
               <div className="text-xs text-muted-foreground uppercase tracking-wider">{user?.role}</div>
             </div>
           </div>
