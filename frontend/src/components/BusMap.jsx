@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, LayersControl } from "react-leaflet";
 import L from "leaflet";
+
+const { BaseLayer } = LayersControl;
 
 // Fix default icon issue
 delete L.Icon.Default.prototype._getIconUrl;
@@ -9,6 +11,8 @@ L.Icon.Default.mergeOptions({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
+
+const STORAGE_KEY = "vayu_map_style";
 
 function busIcon(status) {
   return L.divIcon({
@@ -21,6 +25,7 @@ function busIcon(status) {
 
 export default function BusMap({ buses = [], routes = [], height = "100%", focusBusId = null }) {
   const [center, setCenter] = useState([12.9716, 77.5946]);
+  const [defaultStyle] = useState(() => localStorage.getItem(STORAGE_KEY) || "Streets");
 
   useEffect(() => {
     if (focusBusId) {
@@ -32,13 +37,34 @@ export default function BusMap({ buses = [], routes = [], height = "100%", focus
     // eslint-disable-next-line
   }, [focusBusId, buses.length]);
 
+  const onBaseChange = (e) => { try { localStorage.setItem(STORAGE_KEY, e.name); } catch {} };
+
   return (
     <div style={{ height }} className="rounded-2xl overflow-hidden border" data-testid="bus-map">
-      <MapContainer center={center} zoom={12} scrollWheelZoom={true} key={`${center[0]}-${center[1]}`}>
-        <TileLayer
-          attribution='&copy; OpenStreetMap'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+      <MapContainer center={center} zoom={12} scrollWheelZoom={true} key={`${center[0]}-${center[1]}`}
+        whenReady={(m) => m.target.on("baselayerchange", onBaseChange)}>
+        <LayersControl position="topright">
+          <BaseLayer checked={defaultStyle === "Streets"} name="Streets">
+            <TileLayer attribution="&copy; OpenStreetMap"
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          </BaseLayer>
+          <BaseLayer checked={defaultStyle === "Satellite"} name="Satellite">
+            <TileLayer attribution="Tiles &copy; Esri"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
+          </BaseLayer>
+          <BaseLayer checked={defaultStyle === "Topographic"} name="Topographic">
+            <TileLayer attribution="&copy; OpenTopoMap (CC-BY-SA)"
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" />
+          </BaseLayer>
+          <BaseLayer checked={defaultStyle === "Dark"} name="Dark">
+            <TileLayer attribution="&copy; CARTO"
+              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+          </BaseLayer>
+          <BaseLayer checked={defaultStyle === "Light"} name="Light">
+            <TileLayer attribution="&copy; CARTO"
+              url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+          </BaseLayer>
+        </LayersControl>
         {routes.map((r) => (
           <Polyline
             key={r.id}
@@ -58,6 +84,7 @@ export default function BusMap({ buses = [], routes = [], height = "100%", focus
               <div className="font-semibold">{b.bus_number}</div>
               <div className="text-xs">Status: {b.status}</div>
               <div className="text-xs">Speed: {Math.round(b.speed || 0)} km/h</div>
+              {b.eta_minutes != null && <div className="text-xs">ETA next stop: <b>{b.eta_minutes} min</b></div>}
             </Popup>
           </Marker>
         ))}

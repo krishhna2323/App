@@ -60,6 +60,17 @@
 
 .leaflet-container { width: 100%; height: 100%; border-radius: 1rem; z-index: 1; }
 .leaflet-control-attribution { font-size: 9px !important; }
+.leaflet-control-layers {
+  border-radius: 12px !important; border: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08) !important;
+  font-family: 'Nunito', sans-serif !important;
+}
+.leaflet-control-layers-toggle { width: 36px !important; height: 36px !important; }
+.leaflet-control-layers-expanded {
+  padding: 10px 14px !important;
+  background: white !important;
+}
+.leaflet-control-layers label { font-weight: 600; font-size: 12px; }
 
 .bus-marker {
   display: flex; align-items: center; justify-content: center;
