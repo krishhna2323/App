@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon } from "lucide-react";
+import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const adminNav = [
@@ -13,6 +13,7 @@ const adminNav = [
   { to: "/buses", label: "Buses", icon: Bus, tid: "nav-buses" },
   { to: "/routes", label: "Routes", icon: Route, tid: "nav-routes" },
   { to: "/reports", label: "Reports", icon: FileBarChart2, tid: "nav-reports" },
+  { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" },
 ];
 
 export default function AppShell() {
@@ -20,8 +21,9 @@ export default function AppShell() {
   const navigate = useNavigate();
   const isAdmin = user?.role === "admin";
   const nav = isAdmin ? adminNav
-    : user?.role === "driver" ? [{ to: "/driver", label: "Driver Console", icon: BusIcon, tid: "nav-driver" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }]
-    : [{ to: "/attender", label: "Attender Console", icon: ShieldCheck, tid: "nav-attender" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }];
+    : user?.role === "driver" ? [{ to: "/driver", label: "Driver Console", icon: BusIcon, tid: "nav-driver" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }]
+    : user?.role === "attender" ? [{ to: "/attender", label: "Attender Console", icon: ShieldCheck, tid: "nav-attender" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }]
+    : [{ to: "/parent", label: "My Child", icon: Home, tid: "nav-parent" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }];
 
   return (
     <div className="min-h-screen flex bg-background">

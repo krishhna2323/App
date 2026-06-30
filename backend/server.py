@@ -66,11 +66,16 @@ class RegisterIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=4)
     name: str
-    role: Literal["admin", "driver", "attender"] = "admin"
+    role: Literal["admin", "driver", "attender", "parent"] = "admin"
+    student_id: Optional[str] = None  # for parent role
 
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
+
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=4)
 
 class StopModel(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -161,12 +166,13 @@ async def register(body: RegisterIn, response: Response):
         "name": body.name,
         "role": body.role,
         "password_hash": hash_password(body.password),
+        "student_id": body.student_id,
         "created_at": now_iso(),
     }
     await db.users.insert_one(user)
     token = create_access_token(user["id"], email, body.role)
     response.set_cookie("access_token", token, httponly=True, samesite="lax", max_age=604800, path="/")
-    return {"id": user["id"], "email": email, "name": body.name, "role": body.role, "token": token}
+    return {"id": user["id"], "email": email, "name": body.name, "role": body.role, "student_id": body.student_id, "token": token}
 
 @api.post("/auth/login")
 async def login(body: LoginIn, response: Response):
@@ -186,6 +192,32 @@ async def logout(response: Response):
 @api.get("/auth/me")
 async def me(user=Depends(get_current_user)):
     return user
+
+@api.post("/auth/change-password")
+async def change_password(body: ChangePasswordIn, user=Depends(get_current_user)):
+    record = await db.users.find_one({"id": user["id"]})
+    if not record or not verify_password(body.current_password, record["password_hash"]):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"password_hash": hash_password(body.new_password)}},
+    )
+    return {"ok": True}
+
+# --- Notifications (stub; wire SendGrid/Twilio via env when keys provided) ---
+async def send_notification(channel: str, to: str, subject: str, message: str):
+    """Stub notifier. Logs to console; will route to SendGrid/Twilio when keys set."""
+    if channel == "email" and os.environ.get("SENDGRID_API_KEY"):
+        logger.info(f"[email TODO via SendGrid] to={to} subj={subject}")
+    elif channel == "sms" and os.environ.get("TWILIO_ACCOUNT_SID"):
+        logger.info(f"[sms TODO via Twilio] to={to} msg={message}")
+    else:
+        logger.info(f"[notify:{channel}] to={to} :: {subject} :: {message}")
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()), "channel": channel, "to": to,
+        "subject": subject, "message": message,
+        "sent": False, "created_at": now_iso(),
+    })
 
 # --- Generic CRUD helpers ---
 async def insert_doc(coll, data: dict):
@@ -232,7 +264,41 @@ async def create_bus(body: BusIn, user=Depends(require_role("admin"))):
 
 @api.get("/buses")
 async def get_buses(user=Depends(get_current_user)):
-    return await list_docs(db.buses)
+    buses = await list_docs(db.buses)
+    # Enrich with ETA to next stop
+    routes = {r["id"]: r for r in await list_docs(db.routes)}
+    for b in buses:
+        b["eta_minutes"] = compute_eta_minutes(b, routes.get(b.get("route_id")))
+    return buses
+
+def compute_eta_minutes(bus: dict, route: Optional[dict]) -> Optional[float]:
+    if not route or not route.get("stops") or bus.get("current_lat") is None:
+        return None
+    stops = route["stops"]
+    idx = bus.get("current_stop_index", 0) or 0
+    direction = bus.get("direction", 1) or 1
+    next_idx = idx + direction
+    if next_idx < 0 or next_idx >= len(stops):
+        return None
+    nxt = stops[next_idx]
+    dist_km = haversine_km(bus["current_lat"], bus["current_lng"], nxt["lat"], nxt["lng"])
+    avg_speed = max(bus.get("avg_speed") or bus.get("speed") or 25.0, 10.0)
+    return round((dist_km / avg_speed) * 60.0, 1)
+
+# --- Parent role endpoints ---
+@api.get("/parent/me")
+async def parent_me(user=Depends(require_role("parent"))):
+    sid = user.get("student_id")
+    if not sid:
+        raise HTTPException(404, "No student linked to this parent account")
+    student = await db.students.find_one({"id": sid}, {"_id": 0})
+    if not student:
+        raise HTTPException(404, "Student not found")
+    bus = await db.buses.find_one({"id": student["bus_id"]}, {"_id": 0})
+    route = await db.routes.find_one({"id": bus["route_id"]}, {"_id": 0}) if bus else None
+    if bus and route:
+        bus["eta_minutes"] = compute_eta_minutes(bus, route)
+    return {"student": student, "bus": bus, "route": route}
 
 @api.put("/buses/{bid}")
 async def update_bus(bid: str, body: BusIn, user=Depends(require_role("admin"))):
@@ -422,6 +488,7 @@ async def simulate_buses():
                         "current_lat": new_lat, "current_lng": new_lng,
                         "current_stop_index": idx, "direction": direction,
                         "status": status, "speed": speed,
+                        "avg_speed": round((bus.get("avg_speed", speed) * 0.7 + speed * 0.3), 2),
                         "last_update": now_iso(),
                     }}
                 )
@@ -454,6 +521,13 @@ async def simulate_buses():
                             "message": f"Upcoming Stop Alert: {s['name']} – {kind.capitalize()} Stop: {approaching_stop['name']}",
                             "created_at": now_iso(),
                         })
+                        # Fire-and-forget notification
+                        if s.get("parent_contact"):
+                            await send_notification(
+                                "sms", s["parent_contact"],
+                                f"Vayu Bus Alert",
+                                f"{s['name']}'s bus {bus.get('bus_number')} is approaching {approaching_stop['name']} (next stop).",
+                            )
         except Exception as e:
             logger.error(f"sim error: {e}")
         await asyncio.sleep(SIM_TICK_SECONDS)
@@ -595,6 +669,15 @@ async def seed_demo_data():
             "pickup_status": "pending", "created_at": now_iso(),
         })
     await db.students.insert_many(docs)
+    # Seed a sample parent user linked to first student
+    first_student = docs[0]
+    if not await db.users.find_one({"email": "parent1@vayu.com"}):
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()), "email": "parent1@vayu.com",
+            "password_hash": hash_password("parent123"),
+            "name": f"Parent of {first_student['name']}", "role": "parent",
+            "student_id": first_student["id"], "created_at": now_iso(),
+        })
     logger.info("Seeded demo data.")
 
 @app.on_event("shutdown")

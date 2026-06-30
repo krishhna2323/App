@@ -97,6 +97,7 @@ export default function Dashboard() {
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {route?.name || "No route"} • {stop?.name || "—"} • {Math.round(b.speed || 0)} km/h
+                    {b.eta_minutes != null && <> • ETA <b>{b.eta_minutes}m</b></>}
                   </div>
                 </div>
               );

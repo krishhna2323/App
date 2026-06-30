@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Bus, ShieldCheck, IdCard } from "lucide-react";
+import { Bus, ShieldCheck, IdCard, Home } from "lucide-react";
 import { toast } from "sonner";
 
 // Demo/seed account credentials shown publicly for one-click trial logins.
@@ -15,6 +15,7 @@ const QUICK = [
   { label: "Admin", icon: ShieldCheck, email: "admin@vayu.com", password: "admin123" },
   { label: "Driver", icon: Bus, email: "driver1@vayu.com", password: "driver123" },
   { label: "Attender", icon: IdCard, email: "attender1@vayu.com", password: "attender123" },
+  { label: "Parent", icon: Home, email: "parent1@vayu.com", password: "parent123" },
 ];
 
 export default function Login() {
@@ -34,6 +35,7 @@ export default function Login() {
       toast.success(`Welcome, ${u.name}`);
       if (u.role === "driver") navigate("/driver");
       else if (u.role === "attender") navigate("/attender");
+      else if (u.role === "parent") navigate("/parent");
       else navigate("/dashboard");
     } catch (err) {
       toast.error(err.response?.data?.detail || "Login failed");
@@ -94,7 +96,7 @@ export default function Login() {
 
           <div className="mt-8">
             <div className="text-xs uppercase tracking-[0.2em] text-slate-500 mb-3">Quick login</div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {QUICK.map((q) => (
                 <button key={q.label} data-testid={`quick-${q.label.toLowerCase()}`}
                   onClick={() => { setEmail(q.email); setPassword(q.password); }}

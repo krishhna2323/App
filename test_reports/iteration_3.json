@@ -1,0 +1,40 @@
+{
+  "summary": "P1 features validated end-to-end: parent role + dashboard, password change, PDF/Excel/CSV exports, ETA on dashboard & live map. Backend change-password rejects wrong current (400) and persists correct (200). All quick-finish checks PASS.",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/login parent (200, token returned)",
+    "GET /api/parent/me returns linked student + bus with eta_minutes (e.g. 5.6)",
+    "GET /api/buses returns eta_minutes for both buses (0.5, 0.6)",
+    "POST /api/auth/change-password wrong current => 400",
+    "POST /api/auth/change-password correct => 200 {ok:true}, new password works on re-login, revert succeeds",
+    "Frontend: parent login redirects to /parent",
+    "Parent dashboard renders child card, bus info, status, near/next stop, ETA badge ('5.6 min'), map with bus marker",
+    "Settings page accessible via nav-settings; mismatch new/confirm shows error toast",
+    "Settings: wrong current password shows error; correct change shows 'Password updated' toast; revert successful",
+    "Reports page export-pdf downloads pickup-&-drop-summary.pdf",
+    "Reports export-xlsx downloads pickup-drop.xlsx",
+    "Reports export-csv downloads pickup-drop.csv",
+    "Dashboard Fleet Status shows 'ETA 0.5m'/'ETA 0.6m' per bus (verified via screenshot)",
+    "/map sidebar bus card shows 'ETA 0.5m'",
+    "Admin /students still loads with seed data (Miraya etc.)",
+    "Alert popup ('Upcoming Stop Alert: ... Acknowledge') appears on parent dashboard"
+  ],
+  "failed": [
+    {
+      "area": "Seed data / spec mismatch",
+      "issue": "Parent (parent1@vayu.com) is linked to student 'Miraya' (Class 3-A), NOT 'Rahul Sharma' as stated in the review request. Parent dashboard header reads 'Hello, Parent of Rahul / Live tracking for Miraya' which is inconsistent.",
+      "evidence": "GET /api/parent/me -> student.name='Miraya'; UI screenshot shows 'Live tracking for Miraya' under 'Hello, Parent of Rahul'",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "(Optional) Align parent seed: either rename child to 'Rahul Sharma' or rename parent display name to match 'Miraya' to remove the Hello-vs-tracking name mismatch."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": {
+    "stubbed": "Email (SendGrid) & SMS (Twilio) are STUBBED — backend logs and inserts notification rows only. Treated as expected per request.",
+    "post_test_cleanup": "Parent password reverted to 'parent123' so seed credentials remain valid."
+  }
+}

@@ -14,6 +14,8 @@ import RoutesPage from "@/pages/RoutesPage";
 import Reports from "@/pages/Reports";
 import DriverDashboard from "@/pages/DriverDashboard";
 import AttenderDashboard from "@/pages/AttenderDashboard";
+import ParentDashboard from "@/pages/ParentDashboard";
+import Settings from "@/pages/Settings";
 import AlertWatcher from "@/components/AlertWatcher";
 
 function Protected({ children }) {
@@ -28,6 +30,7 @@ function RoleHome() {
   if (!user) return null;
   if (user.role === "driver") return <Navigate to="/driver" replace />;
   if (user.role === "attender") return <Navigate to="/attender" replace />;
+  if (user.role === "parent") return <Navigate to="/parent" replace />;
   return <Navigate to="/dashboard" replace />;
 }
 
@@ -51,6 +54,8 @@ export default function App() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/driver" element={<DriverDashboard />} />
             <Route path="/attender" element={<AttenderDashboard />} />
+            <Route path="/parent" element={<ParentDashboard />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -46,7 +46,7 @@ export default function LiveMap() {
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">{route?.name}</div>
                 <div className="text-xs mt-2">Near: <b>{stop?.name || "—"}</b></div>
-                <div className="text-xs">Speed: {Math.round(b.speed || 0)} km/h</div>
+                <div className="text-xs">Speed: {Math.round(b.speed || 0)} km/h{b.eta_minutes != null && <> · ETA <b className="text-vayu-sky">{b.eta_minutes}m</b></>}</div>
               </button>
             );
           })}
