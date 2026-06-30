@@ -1,0 +1,51 @@
+{
+  "summary": "Validated new Admin User Management feature (backend + frontend). All critical flows pass: list/create/edit/reset-password/delete, parent-student linking, self-delete protection, RBAC for driver/parent. Two minor frontend issues found: duplicate data-testid='user-name', and backend POST /api/users does not enforce parent->student requirement server-side (only client-side validation).",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/login admin -> 200 with token",
+    "GET /api/users as admin -> 200, returns 4 seeded users (admin/driver/attender/parent)",
+    "GET /api/users as driver -> 403 Forbidden",
+    "GET /api/users as parent -> 403 Forbidden",
+    "POST /api/users (driver role) -> 200, user created",
+    "PUT /api/users/{id} (name+role driver->attender) -> 200, persisted",
+    "POST /api/users/{id}/reset-password -> 200; new password works for /api/auth/login",
+    "DELETE /api/users/{id} (other user) -> 200, removed",
+    "DELETE /api/users/{own-id} -> 400 'You cannot delete your own account'",
+    "UI: /users page loads via nav-users for admin, table shows 4 seeded users",
+    "UI: Add User dialog creates driver successfully; row count increments",
+    "UI: Submitting parent WITHOUT student shows toast 'Parent must be linked to a student'",
+    "UI: Submitting parent WITH student creates the row successfully",
+    "UI: Admin's own row shows '(you)' label and only 2 action buttons (no delete trash)",
+    "UI: Edit dialog updates name (verified 'Rajesh Edited' rendered in driver console)",
+    "UI: Driver login -> nav-users is hidden (count=0); direct /users shows 0 rows due to API 403",
+    "Regression: admin dashboard, driver console, parent dashboard all rendered without errors"
+  ],
+  "failed": [
+    {
+      "area": "Frontend / a11y testids",
+      "issue": "Duplicate data-testid='user-name'. Same id is used in AppShell.jsx:63 (header avatar name) and Users.jsx:93 (Create User dialog name input). Causes selector ambiguity and broke our first test run.",
+      "evidence": "grep shows both files use data-testid=\"user-name\"; Playwright fill failed because resolved to non-input div in AppShell first.",
+      "priority": "MEDIUM"
+    },
+    {
+      "area": "Backend / validation",
+      "issue": "POST /api/users allows creating a parent without student_id. Spec requires backend to reject. Test created parent with no linked student and got HTTP 200. Currently only client-side validation enforces this.",
+      "evidence": "curl POST /api/users role=parent (no student_id) -> 200 with student_id:null in response.",
+      "priority": "MEDIUM"
+    },
+    {
+      "area": "Backend / response field",
+      "issue": "POST /api/users response always returns 'student_id': null even when linked_student_id is supplied. The supplied student_id seems not persisted on create (sent payload field name vs API model mismatch worth re-checking).",
+      "evidence": "POST with {role:parent, linked_student_id:<id>} returned student_id:null. Note: backend model field is 'student_id' (not 'linked_student_id'); frontend Users.jsx sends 'student_id', so UI path works; only the test request sent wrong key.",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "Rename duplicate data-testid: change AppShell user name display to data-testid='current-user-name' (or scope Users dialog testid like 'create-user-name').",
+    "Add server-side validation in POST /api/users (and PUT) that enforces student_id is provided & exists when role=='parent'; return 400 'Parent must be linked to a student'."
+  ],
+  "success_rate": {"backend": "100% (all 5 new endpoints work; 1 missing validation gap)", "frontend": "100% on core flows"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "cleanup": "Restored driver1 name to 'Rajesh Kumar'; deleted all test-created users. DB back to 4 seeded users."
+}

@@ -16,6 +16,7 @@ import DriverDashboard from "@/pages/DriverDashboard";
 import AttenderDashboard from "@/pages/AttenderDashboard";
 import ParentDashboard from "@/pages/ParentDashboard";
 import Settings from "@/pages/Settings";
+import Users from "@/pages/Users";
 import AlertWatcher from "@/components/AlertWatcher";
 
 function Protected({ children }) {
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/attender" element={<AttenderDashboard />} />
             <Route path="/parent" element={<ParentDashboard />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/users" element={<Users />} />
           </Route>
         </Routes>
       </BrowserRouter>

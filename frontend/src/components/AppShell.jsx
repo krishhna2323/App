@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home } from "lucide-react";
+import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home, UserCog } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const adminNav = [
@@ -12,6 +12,7 @@ const adminNav = [
   { to: "/attenders", label: "Attenders", icon: ShieldCheck, tid: "nav-attenders" },
   { to: "/buses", label: "Buses", icon: Bus, tid: "nav-buses" },
   { to: "/routes", label: "Routes", icon: Route, tid: "nav-routes" },
+  { to: "/users", label: "Users", icon: UserCog, tid: "nav-users" },
   { to: "/reports", label: "Reports", icon: FileBarChart2, tid: "nav-reports" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" },
 ];

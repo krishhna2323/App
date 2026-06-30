@@ -204,6 +204,76 @@ async def change_password(body: ChangePasswordIn, user=Depends(get_current_user)
     )
     return {"ok": True}
 
+# --- User Management (admin only) ---
+class UserCreateIn(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=4)
+    name: str
+    role: Literal["admin", "driver", "attender", "parent"]
+    student_id: Optional[str] = None
+
+class UserUpdateIn(BaseModel):
+    name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    role: Optional[Literal["admin", "driver", "attender", "parent"]] = None
+    student_id: Optional[str] = None
+
+class AdminResetPwdIn(BaseModel):
+    new_password: str = Field(min_length=4)
+
+@api.get("/users")
+async def list_users(user=Depends(require_role("admin"))):
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
+    return users
+
+@api.post("/users")
+async def admin_create_user(body: UserCreateIn, user=Depends(require_role("admin"))):
+    email = body.email.lower()
+    if await db.users.find_one({"email": email}):
+        raise HTTPException(400, "Email already registered")
+    doc = {
+        "id": str(uuid.uuid4()), "email": email, "name": body.name,
+        "role": body.role, "password_hash": hash_password(body.password),
+        "student_id": body.student_id, "created_at": now_iso(),
+    }
+    await db.users.insert_one(doc)
+    doc.pop("password_hash", None)
+    doc.pop("_id", None)
+    return doc
+
+@api.put("/users/{uid}")
+async def admin_update_user(uid: str, body: UserUpdateIn, user=Depends(require_role("admin"))):
+    updates = {k: v for k, v in body.model_dump().items() if v is not None}
+    if "email" in updates:
+        updates["email"] = updates["email"].lower()
+        other = await db.users.find_one({"email": updates["email"], "id": {"$ne": uid}})
+        if other:
+            raise HTTPException(400, "Email already in use")
+    if not updates:
+        raise HTTPException(400, "No changes provided")
+    res = await db.users.update_one({"id": uid}, {"$set": updates})
+    if res.matched_count == 0:
+        raise HTTPException(404, "User not found")
+    return await db.users.find_one({"id": uid}, {"_id": 0, "password_hash": 0})
+
+@api.post("/users/{uid}/reset-password")
+async def admin_reset_password(uid: str, body: AdminResetPwdIn, user=Depends(require_role("admin"))):
+    res = await db.users.update_one(
+        {"id": uid}, {"$set": {"password_hash": hash_password(body.new_password)}}
+    )
+    if res.matched_count == 0:
+        raise HTTPException(404, "User not found")
+    return {"ok": True}
+
+@api.delete("/users/{uid}")
+async def admin_delete_user(uid: str, user=Depends(require_role("admin"))):
+    if uid == user["id"]:
+        raise HTTPException(400, "You cannot delete your own account")
+    res = await db.users.delete_one({"id": uid})
+    if res.deleted_count == 0:
+        raise HTTPException(404, "User not found")
+    return {"ok": True}
+
 # --- Notifications (stub; wire SendGrid/Twilio via env when keys provided) ---
 async def send_notification(channel: str, to: str, subject: str, message: str):
     """Stub notifier. Logs to console; will route to SendGrid/Twilio when keys set."""
