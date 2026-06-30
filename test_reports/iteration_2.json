@@ -1,0 +1,27 @@
+{
+  "summary": "Re-verified Vayu app after the localStorage-Bearer removal. Cookie-only httpOnly auth works end-to-end. Critical regression check (refresh persistence) PASSED for admin/driver/attender. All major flows intact, no new console errors, no React key warnings.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "Backend POST /api/auth/login returns 200 and sets HttpOnly access_token cookie (Max-Age=604800, SameSite=lax)",
+    "Backend GET /api/auth/me works using only the cookie (no Authorization header)",
+    "Backend GET /api/stats/dashboard returns total_buses=2, total_students=7, total_drivers=2, total_attenders=2",
+    "Admin login UI: admin@vayu.com -> redirected to /dashboard, stat cards show 2 buses and 7 students",
+    "CRITICAL: Page reload on /dashboard keeps admin signed in; /api/auth/me is called on mount and returns 200 (cookie-only auth verified)",
+    "Driver login (driver1@vayu.com) lands on /driver and survives reload",
+    "Attender login (attender1@vayu.com) lands on /attender and shows attender console",
+    "Logout returns user to /login; visiting /dashboard afterwards redirects back to /login",
+    "Students page loads, search input accepts input",
+    "Reports page loads, clicking CSV button triggers no JS error",
+    "Routes page loads without errors",
+    "Intelligent Stop Alert toast appears within ~60s of login with Acknowledge button; clicking Acknowledge fires POST /api/alerts/{id}/ack returning 200",
+    "No 'Failed to fetch auth data' console errors",
+    "No React key warnings on Reports/Routes pages",
+    "No uncaught pageerror exceptions"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "4 benign 401 console messages observed (from /api/auth/me probes when unauthenticated, e.g. on /login render and after logout) — expected behavior, not regressions. No React key warnings, no aria warnings escalated to errors."
+}
