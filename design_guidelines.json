@@ -1,0 +1,112 @@
+{
+  "project_name": "Vayu - School Bus GPS Tracking",
+  "theme": "light",
+  "archetype": "6 (Vibrant Play)",
+  "design_strategy": {
+    "vibe": "Modern, trustworthy, child-friendly, technology-driven with transportation-inspired visuals.",
+    "core_principles": [
+      "Clarity and speed for real-time tracking (Dashboard First).",
+      "Friendly and approachable visual language for the education/kids sector.",
+      "High contrast for driver and attender mobile views."
+    ]
+  },
+  "colors": {
+    "primary": "#0EA5E9",
+    "primary_hover": "#0284C7",
+    "secondary": "#FACC15",
+    "secondary_hover": "#EAB308",
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "status": {
+      "moving": "#22C55E",
+      "slowing": "#F97316",
+      "stopped": "#EF4444"
+    },
+    "borders": "#E2E8F0"
+  },
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "Nunito",
+    "rules": {
+      "h1": "text-4xl sm:text-5xl font-bold tracking-tight text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800",
+      "h3": "text-xl sm:text-2xl font-medium text-slate-800",
+      "body": "text-base font-normal leading-relaxed text-slate-600",
+      "small_labels": "text-xs font-bold uppercase tracking-[0.2em] text-slate-500"
+    }
+  },
+  "layout_and_spacing": {
+    "strategy": "Generous Spacing with Bento Grid Protocol (Mode B: Control Room Grid)",
+    "container_padding": "p-6 md:p-8",
+    "gap_system": "gap-4 md:gap-6",
+    "border_radius": {
+      "cards": "rounded-2xl",
+      "buttons": "rounded-xl",
+      "inputs": "rounded-lg"
+    },
+    "shadows": {
+      "card": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+      "hover": "shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
+    }
+  },
+  "components": {
+    "cards": "Flat background, 1px subtle border (border-slate-200), rounded-2xl, generous padding (p-6).",
+    "buttons": "Primary buttons use #0EA5E9 with #FFFFFF text. Hover state must explicitly define text color. Rounded-xl.",
+    "tables": "Shadcn Table customized. Remove strict borders, use alternating row backgrounds (bg-slate-50) for readability.",
+    "map": "Leaflet map with custom marker icons for buses (using status colors). Must be highly responsive and robust.",
+    "alerts": "Intelligent Stop Alert System: Sonner toast with custom warning styles. Include audio context (beep) via HTML5 Audio.",
+    "icons": "lucide-react for all general icons. Size 20px-24px for standard UI elements."
+  },
+  "motion_and_interactions": {
+    "hover_states": "-translate-y-1 with shadow-lg transition-all duration-200 ease-out",
+    "page_transitions": "framer-motion fade in and slight slide up (y: 10, opacity: 0 -> y: 0, opacity: 1)",
+    "alert_animation": "Pulse animation on student cards when bus is one stop away (scale-105 with border-primary glow)."
+  },
+  "accessibility": {
+    "contrast": "Ensure 4.5:1 for normal text, 3:1 for large text.",
+    "focus": "focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none",
+    "testing": "All interactive elements MUST include data-testid attribute (e.g., data-testid='student-row-checkbox')."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1527058918112-6e17a8213943?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwyfHx5ZWxsb3clMjBzY2hvb2wlMjBidXN8ZW58MHx8fHwxNzgyNzgyMDkzfDA&ixlib=rb-4.1.0&q=85",
+        "description": "school bus on pathway"
+      },
+      {
+        "category": "driver_profile_1",
+        "url": "https://images.unsplash.com/photo-1631798262744-5c15818c2e92?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxidXMlMjBkcml2ZXIlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODI3ODIwOTN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "a man sitting in a bus driving down the street"
+      },
+      {
+        "category": "driver_profile_2",
+        "url": "https://images.pexels.com/photos/16778616/pexels-photo-16778616.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Professional bus conductor standing confidently in an urban setting."
+      },
+      {
+        "category": "student_profile_1",
+        "url": "https://images.unsplash.com/photo-1630864972901-052dfdc7fba4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxoYXBweSUyMHNjaG9vbCUyMGtpZHxlbnwwfHx8fDE3ODI3ODIwOTN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "girl in yellow polo shirt smiling"
+      },
+      {
+        "category": "student_profile_2",
+        "url": "https://images.unsplash.com/photo-1567057419865-38d8cff1c2b9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwyfHxoYXBweSUyMHNjaG9vbCUyMGtpZHxlbnwwfHx8fDE3ODI3ODIwOTN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "toddlers standing inside building"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Import 'Outfit' and 'Nunito' from Google Fonts and configure them as primary sans fonts in tailwind.config.js.",
+    "Implement the 'Control Room Grid' for the Admin dashboard to show live map alongside KPI stat cards.",
+    "Ensure Leaflet maps are robust and dynamically show status colors (Green/Orange/Red) on the moving buses.",
+    "Implement the Intelligent Stop Alert System using customized Sonner toast and HTML5 Audio API for the beep sound.",
+    "Driver and Attender dashboards must be mobile-first. Use large tap targets and big fonts.",
+    "Never use transparent headers. Apply a solid surface background with a bottom border.",
+    "Never use placeholder images; use the provided image URLs.",
+    "Inject data-testid attributes extensively in every component.",
+    "Ensure Dark/Light mode toggle is fully functional using next-themes or similar."
+  ]
+}
