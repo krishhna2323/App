@@ -15,22 +15,26 @@ School Bus GPS Tracking Web Application "Vayu" with real-time tracking, student/
 - **Attender**: Marks student pickup/drop status, receives alerts
 
 ## Implemented (2026-02-30)
-- Auth (login, register, /me, logout) with seeded admin/driver/attender
-- Models: users, buses, routes, stops, drivers, attenders, students, alerts, history
-- GPS simulation: buses move along stops, status auto-changes (moving/slowing/stopped)
-- Intelligent Stop Alert: when bus is "slowing" approaching next stop and a student has pickup/drop there → alert created
+- Auth (login, register, /me, logout) with seeded admin/driver/attender/parent + httpOnly cookie only (no localStorage)
+- Password change endpoint + Settings page
+- Models: users (with role + student_id link), buses, routes, stops, drivers, attenders, students, alerts, history, notifications
+- GPS simulation: buses move along stops, status auto-changes (moving/slowing/stopped), tracks rolling avg_speed
+- Intelligent Stop Alert: when bus is "slowing" approaching next stop and a student has pickup/drop there → alert created + send_notification() stub fires (logged + DB row)
 - Live map (Leaflet+OSM) with bus markers (status colors), route polylines, stop markers
-- Admin dashboard with stats, fleet status, live map
+- Admin dashboard with stats, fleet status (with ETA), live map
 - Students CRUD with mandatory fields, search, class/section filters, status badges, alert glow
 - Drivers/Attenders CRUD with photo cards
-- Buses CRUD with route/driver/attender assignment
+- Buses CRUD with route/driver/attender assignment, returns eta_minutes
 - Routes CRUD (stops with lat/lng)
-- Reports (Pickup/Drop summary, history, alerts) + CSV/JSON export
+- Reports (Pickup/Drop, history, alerts) + CSV/JSON/**PDF (jspdf+autotable)/Excel (xlsx)** exports
 - Driver console: current trip, next stop, active alerts, emergency button
-- Attender console: per-student pickup/drop marking with visual highlight on alert
+- Attender console: per-student pickup/drop marking, visual highlight on alert
+- **Parent console (NEW)**: read-only `/parent` page showing linked child + bus + ETA + live map
+- ETA computation: dist_to_next_stop / max(avg_speed, 10) → minutes, refreshed every 4s
 - Global AlertWatcher: polls alerts, plays beep, shows sonner toast, dispatches window event
+- Notifications stub: send_notification(channel, to, subj, msg) — logs + DB row; will route to SendGrid/Twilio when SENDGRID_API_KEY / TWILIO_ACCOUNT_SID env vars are set
 
 ## Backlog / Next
-- P1: Email/SMS notifications, PDF/Excel exports, route ETA calculation
-- P1: Parent role with read-only tracking
-- P2: WebSocket push, driver in-bus app for GPS uplink, route editing on map
+- P1 ready to wire: Email (SendGrid) + SMS (Twilio) — pending API keys
+- P1: Auto-create parent account from "Add Student" admin flow (currently manual via /api/auth/register)
+- P2: WebSocket push, driver in-bus app for GPS uplink, route editing on map, dark-mode toggle wiring
