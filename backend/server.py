@@ -517,6 +517,104 @@ async def dashboard_stats(user=Depends(get_current_user)):
         "total_drivers": total_drivers, "total_attenders": total_attenders,
     }
 
+# --- School modules: Notices, Events, Attendance, Teachers ---
+class NoticeIn(BaseModel):
+    title: str
+    body: str
+    target_role: Literal["all", "admin", "driver", "attender", "parent"] = "all"
+
+class EventIn(BaseModel):
+    title: str
+    date: str  # ISO date
+    description: Optional[str] = ""
+    event_type: Literal["holiday", "meeting", "exam", "activity", "other"] = "other"
+
+class AttendanceIn(BaseModel):
+    student_id: str
+    date: str
+    status: Literal["present", "absent", "late"]
+
+class TeacherIn(BaseModel):
+    name: str
+    employee_id: str
+    mobile: str
+    subjects: List[str] = []
+    classes_assigned: List[str] = []
+    email: Optional[str] = None
+    photo_url: Optional[str] = None
+
+@api.get("/notices")
+async def list_notices(user=Depends(get_current_user)):
+    q = {"$or": [{"target_role": "all"}, {"target_role": user["role"]}]}
+    cursor = db.notices.find(q, {"_id": 0}).sort("created_at", -1).limit(200)
+    return await cursor.to_list(200)
+
+@api.post("/notices")
+async def create_notice(body: NoticeIn, user=Depends(require_role("admin"))):
+    doc = body.model_dump()
+    doc.update({"id": str(uuid.uuid4()), "created_by": user["email"], "created_at": now_iso()})
+    await db.notices.insert_one(doc); doc.pop("_id", None); return doc
+
+@api.delete("/notices/{nid}")
+async def delete_notice(nid: str, user=Depends(require_role("admin"))):
+    await db.notices.delete_one({"id": nid}); return {"ok": True}
+
+@api.get("/events")
+async def list_events(user=Depends(get_current_user)):
+    cursor = db.events.find({}, {"_id": 0}).sort("date", 1).limit(500)
+    return await cursor.to_list(500)
+
+@api.post("/events")
+async def create_event(body: EventIn, user=Depends(require_role("admin"))):
+    doc = body.model_dump()
+    doc.update({"id": str(uuid.uuid4()), "created_at": now_iso()})
+    await db.events.insert_one(doc); doc.pop("_id", None); return doc
+
+@api.delete("/events/{eid}")
+async def delete_event(eid: str, user=Depends(require_role("admin"))):
+    await db.events.delete_one({"id": eid}); return {"ok": True}
+
+@api.get("/attendance")
+async def list_attendance(date: Optional[str] = None, student_id: Optional[str] = None, user=Depends(get_current_user)):
+    q = {}
+    if date: q["date"] = date
+    if student_id: q["student_id"] = student_id
+    cursor = db.attendance.find(q, {"_id": 0}).limit(2000)
+    return await cursor.to_list(2000)
+
+@api.post("/attendance")
+async def mark_attendance(body: AttendanceIn, user=Depends(get_current_user)):
+    if user["role"] not in ("admin", "attender"):
+        raise HTTPException(403, "Forbidden")
+    existing = await db.attendance.find_one({"student_id": body.student_id, "date": body.date})
+    if existing:
+        await db.attendance.update_one(
+            {"_id": existing["_id"]},
+            {"$set": {"status": body.status, "marked_by": user["email"], "updated_at": now_iso()}},
+        )
+        return {"ok": True, "updated": True}
+    doc = body.model_dump()
+    doc.update({"id": str(uuid.uuid4()), "marked_by": user["email"], "created_at": now_iso()})
+    await db.attendance.insert_one(doc)
+    return {"ok": True, "created": True}
+
+@api.get("/teachers")
+async def list_teachers(user=Depends(get_current_user)):
+    return await list_docs(db.teachers)
+
+@api.post("/teachers")
+async def create_teacher(body: TeacherIn, user=Depends(require_role("admin"))):
+    return await insert_doc(db.teachers, body.model_dump())
+
+@api.put("/teachers/{tid}")
+async def update_teacher(tid: str, body: TeacherIn, user=Depends(require_role("admin"))):
+    await db.teachers.update_one({"id": tid}, {"$set": body.model_dump()})
+    return await db.teachers.find_one({"id": tid}, {"_id": 0})
+
+@api.delete("/teachers/{tid}")
+async def delete_teacher(tid: str, user=Depends(require_role("admin"))):
+    await db.teachers.delete_one({"id": tid}); return {"ok": True}
+
 # --- GPS Simulation Background Task ---
 SIM_TICK_SECONDS = 3
 SIM_STEP_FRACTION = 0.18  # fraction of distance per tick

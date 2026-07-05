@@ -17,6 +17,10 @@ import AttenderDashboard from "@/pages/AttenderDashboard";
 import ParentDashboard from "@/pages/ParentDashboard";
 import Settings from "@/pages/Settings";
 import Users from "@/pages/Users";
+import Notices from "@/pages/Notices";
+import Events from "@/pages/Events";
+import Attendance from "@/pages/Attendance";
+import Teachers from "@/pages/Teachers";
 import AlertWatcher from "@/components/AlertWatcher";
 
 function Protected({ children }) {
@@ -58,6 +62,10 @@ export default function App() {
             <Route path="/parent" element={<ParentDashboard />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/notices" element={<Notices />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/teachers" element={<Teachers />} />
           </Route>
         </Routes>
       </BrowserRouter>

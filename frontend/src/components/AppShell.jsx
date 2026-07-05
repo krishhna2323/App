@@ -1,17 +1,21 @@
 import React from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home, UserCog } from "lucide-react";
+import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home, UserCog, Megaphone, CalendarDays, ClipboardCheck, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const adminNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, tid: "nav-dashboard" },
   { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" },
   { to: "/students", label: "Students", icon: Users, tid: "nav-students" },
+  { to: "/attendance", label: "Attendance", icon: ClipboardCheck, tid: "nav-attendance" },
+  { to: "/teachers", label: "Teachers", icon: GraduationCap, tid: "nav-teachers" },
   { to: "/drivers", label: "Drivers", icon: IdCard, tid: "nav-drivers" },
   { to: "/attenders", label: "Attenders", icon: ShieldCheck, tid: "nav-attenders" },
   { to: "/buses", label: "Buses", icon: Bus, tid: "nav-buses" },
   { to: "/routes", label: "Routes", icon: Route, tid: "nav-routes" },
+  { to: "/notices", label: "Notices", icon: Megaphone, tid: "nav-notices" },
+  { to: "/events", label: "Events", icon: CalendarDays, tid: "nav-events" },
   { to: "/users", label: "Users", icon: UserCog, tid: "nav-users" },
   { to: "/reports", label: "Reports", icon: FileBarChart2, tid: "nav-reports" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" },
@@ -23,8 +27,8 @@ export default function AppShell() {
   const isAdmin = user?.role === "admin";
   const nav = isAdmin ? adminNav
     : user?.role === "driver" ? [{ to: "/driver", label: "Driver Console", icon: BusIcon, tid: "nav-driver" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }]
-    : user?.role === "attender" ? [{ to: "/attender", label: "Attender Console", icon: ShieldCheck, tid: "nav-attender" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }]
-    : [{ to: "/parent", label: "My Child", icon: Home, tid: "nav-parent" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }];
+    : user?.role === "attender" ? [{ to: "/attender", label: "Attender Console", icon: ShieldCheck, tid: "nav-attender" }, { to: "/attendance", label: "Attendance", icon: ClipboardCheck, tid: "nav-attendance" }, { to: "/notices", label: "Notices", icon: Megaphone, tid: "nav-notices" }, { to: "/events", label: "Events", icon: CalendarDays, tid: "nav-events" }, { to: "/map", label: "Live Map", icon: MapPin, tid: "nav-map" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }]
+    : [{ to: "/parent", label: "My Child", icon: Home, tid: "nav-parent" }, { to: "/notices", label: "Notices", icon: Megaphone, tid: "nav-notices" }, { to: "/events", label: "Events", icon: CalendarDays, tid: "nav-events" }, { to: "/settings", label: "Settings", icon: SettingsIcon, tid: "nav-settings" }];
 
   return (
     <div className="min-h-screen flex bg-background">
