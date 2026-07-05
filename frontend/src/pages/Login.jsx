@@ -53,9 +53,7 @@ export default function Login() {
         />
         <div className="relative z-10 max-w-md">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
-              <Bus size={26} />
-            </div>
+            <img src="/orbis-logo.png" alt="Orbis" className="w-14 h-14 rounded-2xl bg-white p-1 object-contain" />
             <span className="font-heading font-extrabold text-3xl tracking-tight">Vayu</span>
           </div>
           <h1 className="font-heading text-4xl lg:text-5xl font-extrabold leading-tight mb-4">

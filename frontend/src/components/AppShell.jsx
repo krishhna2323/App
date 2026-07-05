@@ -38,9 +38,7 @@ export default function AppShell() {
       <aside className="w-64 hidden md:flex flex-col border-r bg-card" data-testid="sidebar">
         <div className="px-6 py-6 border-b">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-vayu-sky flex items-center justify-center text-white">
-              <BusIcon size={20} />
-            </div>
+            <img src="/orbis-logo.png" alt="Orbis" className="w-11 h-11 rounded-xl object-contain bg-white p-0.5" />
             <div>
               <div className="font-heading font-extrabold text-xl tracking-tight">Vayu</div>
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Smart Bus Tracking</div>
