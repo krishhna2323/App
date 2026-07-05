@@ -1,8 +1,9 @@
 import React from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home, UserCog, Megaphone, CalendarDays, ClipboardCheck, GraduationCap, MessageSquare } from "lucide-react";
+import { LayoutDashboard, MapPin, Users, IdCard, ShieldCheck, Bus, Route, FileBarChart2, LogOut, Bus as BusIcon, Settings as SettingsIcon, Home, UserCog, Megaphone, CalendarDays, ClipboardCheck, GraduationCap, MessageSquare, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const adminNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, tid: "nav-dashboard" },
@@ -24,6 +25,7 @@ const adminNav = [
 
 export default function AppShell() {
   const { user, logout } = useAuth();
+  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const isAdmin = user?.role === "admin";
   const nav = isAdmin ? adminNav
@@ -51,7 +53,7 @@ export default function AppShell() {
               key={it.to} to={it.to} data-testid={it.tid}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive ? "bg-vayu-sky text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"
+                  isActive ? "bg-vayu-sky text-white shadow-sm" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }`
               }
             >
@@ -71,6 +73,9 @@ export default function AppShell() {
           </div>
           <Button data-testid="logout-btn" variant="outline" className="w-full" onClick={async () => { await logout(); navigate("/login"); }}>
             <LogOut size={16} className="mr-2" /> Sign out
+          </Button>
+          <Button data-testid="theme-toggle" variant="ghost" size="sm" className="w-full mt-2" onClick={toggle}>
+            {theme === "dark" ? <><Sun size={14} className="mr-2" /> Light mode</> : <><Moon size={14} className="mr-2" /> Dark mode</>}
           </Button>
         </div>
       </aside>
