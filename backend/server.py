@@ -517,6 +517,58 @@ async def dashboard_stats(user=Depends(get_current_user)):
         "total_drivers": total_drivers, "total_attenders": total_attenders,
     }
 
+class MessageIn(BaseModel):
+    to_user_id: str
+    body: str
+
+@api.get("/messages/contacts")
+async def message_contacts(user=Depends(get_current_user)):
+    users = await db.users.find({"id": {"$ne": user["id"]}}, {"_id": 0, "password_hash": 0}).to_list(500)
+    return users
+
+@api.get("/messages/{other_id}")
+async def get_thread(other_id: str, user=Depends(get_current_user)):
+    q = {"$or": [
+        {"from_id": user["id"], "to_id": other_id},
+        {"from_id": other_id, "to_id": user["id"]},
+    ]}
+    msgs = await db.messages.find(q, {"_id": 0}).sort("created_at", 1).to_list(1000)
+    await db.messages.update_many(
+        {"to_id": user["id"], "from_id": other_id, "read": False},
+        {"$set": {"read": True}},
+    )
+    return msgs
+
+@api.get("/messages")
+async def inbox_summary(user=Depends(get_current_user)):
+    pipeline = [
+        {"$match": {"$or": [{"from_id": user["id"]}, {"to_id": user["id"]}]}},
+        {"$sort": {"created_at": -1}},
+    ]
+    all_msgs = await db.messages.aggregate(pipeline).to_list(2000)
+    threads = {}
+    for m in all_msgs:
+        other = m["to_id"] if m["from_id"] == user["id"] else m["from_id"]
+        if other not in threads:
+            threads[other] = {"other_id": other, "last": m["body"], "at": m["created_at"], "unread": 0}
+        if m["to_id"] == user["id"] and not m.get("read"):
+            threads[other]["unread"] += 1
+    return list(threads.values())
+
+@api.post("/messages")
+async def send_message(body: MessageIn, user=Depends(get_current_user)):
+    target = await db.users.find_one({"id": body.to_user_id})
+    if not target:
+        raise HTTPException(404, "Recipient not found")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "from_id": user["id"], "from_name": user["name"], "from_role": user["role"],
+        "to_id": body.to_user_id, "to_name": target["name"], "to_role": target["role"],
+        "body": body.body, "read": False, "created_at": now_iso(),
+    }
+    await db.messages.insert_one(doc); doc.pop("_id", None)
+    return doc
+
 # --- School modules: Notices, Events, Attendance, Teachers ---
 class NoticeIn(BaseModel):
     title: str

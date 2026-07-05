@@ -21,6 +21,7 @@ import Notices from "@/pages/Notices";
 import Events from "@/pages/Events";
 import Attendance from "@/pages/Attendance";
 import Teachers from "@/pages/Teachers";
+import Messages from "@/pages/Messages";
 import AlertWatcher from "@/components/AlertWatcher";
 
 function Protected({ children }) {
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/events" element={<Events />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/teachers" element={<Teachers />} />
+            <Route path="/messages" element={<Messages />} />
           </Route>
         </Routes>
       </BrowserRouter>
